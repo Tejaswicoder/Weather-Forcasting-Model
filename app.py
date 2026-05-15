@@ -1,68 +1,32 @@
-# =========================================================
-# 🌦️ ULTIMATE REAL-TIME AI WEATHER DASHBOARD
-# =========================================================
-
-# =========================================================
-# INSTALL THESE LIBRARIES
-# =========================================================
-# pip install streamlit
-# pip install pandas
-# pip install numpy
-# pip install plotly
-# pip install seaborn
-# pip install matplotlib
-# pip install scikit-learn
-# pip install xgboost
-# pip install requests
-# pip install streamlit-option-menu
-# pip install streamlit-autorefresh
-
-# =========================================================
-# IMPORT LIBRARIES
-# =========================================================
-
+# Basic library imports
 import streamlit as st
 import pandas as pd
 import numpy as np
 import requests
-
 import plotly.express as px
 import plotly.graph_objects as go
-
 import seaborn as sns
 import matplotlib.pyplot as plt
-
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
-
 from xgboost import XGBRegressor
-
 from streamlit_option_menu import option_menu
 from streamlit_autorefresh import st_autorefresh
 
-# =========================================================
-# PAGE CONFIG
-# =========================================================
-
+# App configuration
 st.set_page_config(
     page_title="Ultimate AI Weather Dashboard",
     page_icon="🌦️",
     layout="wide"
 )
 
-# =========================================================
-# AUTO REFRESH
-# =========================================================
-
+# Auto refresh app every 30 seconds
 st_autorefresh(
     interval=30000,
     key="weather_refresh"
 )
 
-# =========================================================
-# CUSTOM CSS
-# =========================================================
-
+# Custom UI styling
 st.markdown(
     """
     <style>
@@ -100,11 +64,8 @@ st.markdown(
         );
 
         padding: 50px;
-
         border-radius: 30px;
-
         text-align: center;
-
         color: white;
 
         box-shadow: 0px 6px 25px rgba(0,0,0,0.4);
@@ -115,10 +76,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# =========================================================
-# LOAD DATASET
-# =========================================================
-
+# Load weather dataset
 @st.cache_data
 def load_data():
 
@@ -138,10 +96,7 @@ def load_data():
 
 df = load_data()
 
-# =========================================================
-# SIDEBAR
-# =========================================================
-
+# Sidebar menu
 with st.sidebar:
 
     st.image(
@@ -173,20 +128,13 @@ with st.sidebar:
         ],
 
         menu_icon="cloud-fill",
-
         default_index=0,
     )
 
-# =========================================================
-# OPEN WEATHER API
-# =========================================================
-
+# OpenWeather API key
 API_KEY = "YOUR_OPENWEATHER_API_KEY"
 
-# =========================================================
-# HOME PAGE
-# =========================================================
-
+# Home page
 if selected == "Home":
 
     st.markdown(
@@ -208,10 +156,7 @@ if selected == "Home":
 
     st.write("")
 
-    # =====================================================
-    # SEARCH BAR
-    # =====================================================
-
+    # Search city
     search_col1, search_col2 = st.columns([8,1])
 
     with search_col1:
@@ -228,10 +173,7 @@ if selected == "Home":
     if city_search == "":
         city_search = "Delhi"
 
-    # =====================================================
-    # WEATHER API
-    # =====================================================
-
+    # Weather API request
     url = f"https://api.openweathermap.org/data/2.5/weather?q={city_search}&appid={API_KEY}&units=metric"
 
     response = requests.get(url)
@@ -247,10 +189,7 @@ if selected == "Home":
         weather_desc = weather_data['weather'][0]['description']
         weather_main = weather_data['weather'][0]['main']
 
-        # =================================================
-        # WEATHER ICONS
-        # =================================================
-
+        # Weather icons
         weather_icons = {
             "Clear": "☀️",
             "Clouds": "☁️",
@@ -260,10 +199,6 @@ if selected == "Home":
         }
 
         icon = weather_icons.get(weather_main, "🌍")
-
-        # =================================================
-        # WEATHER STATUS
-        # =================================================
 
         st.markdown(
             f"""
@@ -278,10 +213,7 @@ if selected == "Home":
             unsafe_allow_html=True
         )
 
-        # =================================================
-        # LIVE STATUS BAR
-        # =================================================
-
+        # Live weather status
         st.markdown(
             f"""
             <div class="glass">
@@ -299,10 +231,7 @@ if selected == "Home":
 
         st.write("")
 
-        # =================================================
-        # KPI CARDS
-        # =================================================
-
+        # Weather cards
         col1, col2, col3, col4 = st.columns(4)
 
         cards = [
@@ -329,10 +258,7 @@ if selected == "Home":
 
         st.write("")
 
-        # =================================================
-        # QUICK ACTIONS
-        # =================================================
-
+        # Quick action buttons
         st.markdown("## ⚡ Quick Actions")
 
         col1, col2, col3 = st.columns(3)
@@ -346,10 +272,7 @@ if selected == "Home":
         with col3:
             st.button("🗺️ Weather Maps")
 
-        # =================================================
-        # AIR QUALITY
-        # =================================================
-
+        # Air quality section
         st.markdown("## 🌫️ Air Quality Index")
 
         aqi_value = np.random.randint(50, 250)
@@ -366,48 +289,33 @@ if selected == "Home":
 
             st.error(f"🚨 AQI: {aqi_value} (Poor)")
 
-        # =================================================
-        # WEATHER ALERTS
-        # =================================================
-
+        # Weather alerts
         st.markdown("## ⚠️ Weather Alerts")
 
         if current_temp > 40:
-
             st.error("🔥 Extreme Heatwave Alert!")
 
         elif current_temp < 5:
-
             st.warning("❄️ Cold Weather Alert!")
 
         if wind_speed > 15:
-
             st.warning("💨 Strong Wind Warning!")
 
-        # =================================================
-        # AI INSIGHTS
-        # =================================================
-
+        # AI weather insight
         st.markdown("## 🤖 AI Insight")
 
         st.info(
             f"Current weather in {city_search} is '{weather_desc}'. Conditions are stable."
         )
 
-        # =================================================
-        # WEATHER NEWS
-        # =================================================
-
+        # Weather news
         st.markdown("## 📰 Weather News")
 
         st.info("Heavy rainfall expected in northern regions.")
         st.info("Temperature likely to increase tomorrow.")
         st.info("Strong wind conditions near coastal regions.")
 
-# =========================================================
-# LIVE FORECAST PAGE
-# =========================================================
-
+# Forecast page
 elif selected == "Live Forecast":
 
     st.title("🌤️ Live Forecast")
@@ -472,10 +380,7 @@ elif selected == "Live Forecast":
             unsafe_allow_html=True
         )
 
-# =========================================================
-# AI PREDICTION PAGE
-# =========================================================
-
+# AI prediction page
 elif selected == "AI Prediction":
 
     st.title("🤖 AI Weather Prediction")
@@ -519,6 +424,7 @@ elif selected == "AI Prediction":
         random_state=42
     )
 
+    # Train AI model
     model = XGBRegressor(
         n_estimators=300,
         learning_rate=0.05,
@@ -563,6 +469,7 @@ elif selected == "AI Prediction":
         use_container_width=True
     )
 
+    # User input for prediction
     st.markdown("## 🧠 Predict Temperature")
 
     col1, col2 = st.columns(2)
@@ -623,10 +530,7 @@ elif selected == "AI Prediction":
         f"🌡️ Predicted Temperature: {predicted_temp[0]:.2f} °C"
     )
 
-# =========================================================
-# ANALYTICS PAGE
-# =========================================================
-
+# Analytics page
 elif selected == "Analytics":
 
     st.title("📈 Weather Analytics")
@@ -646,6 +550,7 @@ elif selected == "Analytics":
         (df['year'] == selected_year)
     ]
 
+    # Temperature graph
     fig = px.line(
         filtered_df,
         x='date',
@@ -690,6 +595,7 @@ elif selected == "Analytics":
             use_container_width=True
         )
 
+    # Correlation heatmap
     st.markdown("## 🔥 Correlation Heatmap")
 
     numeric_df = filtered_df.select_dtypes(
@@ -709,10 +615,7 @@ elif selected == "Analytics":
 
     st.pyplot(fig4)
 
-# =========================================================
-# WEATHER MAPS
-# =========================================================
-
+# Weather map page
 elif selected == "Weather Maps":
 
     st.title("🗺️ Weather Maps")
@@ -724,10 +627,7 @@ elif selected == "Weather Maps":
 
     st.map(map_data)
 
-# =========================================================
-# DATASET PAGE
-# =========================================================
-
+# Dataset page
 elif selected == "Dataset":
 
     st.title("📄 Dataset")
@@ -743,10 +643,7 @@ elif selected == "Dataset":
         "text/csv"
     )
 
-# =========================================================
-# SETTINGS PAGE
-# =========================================================
-
+# Settings page
 elif selected == "Settings":
 
     st.title("⚙️ Settings")
